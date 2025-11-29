@@ -14,9 +14,15 @@ class Model(nn.Module):
 
         self.args = args
         self.device = args.device
-        self.save_dir = os.path.join(args.save_dir, "models")
-        os.makedirs(self.save_dir, exist_ok=True)
-
+        #args.model = "MSResNet"  # Force using MSResNet for this wrapper
+        # self.save_dir = os.path.join(args.save_dir, "models")
+        # os.makedirs(self.save_dir, exist_ok=True)
+        # Prevent writing during inference
+        if hasattr(args, "model_save") and args.model_save is False:
+            self.save_dir = None
+        else:
+            self.save_dir = os.path.join(args.save_dir, "models")
+            os.makedirs(self.save_dir, exist_ok=True)
         # Load model class dynamically (e.g., ResNet)
         module = import_module(f"model.{args.model}")
         self.G = module.build_model(args)

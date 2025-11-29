@@ -1,6 +1,6 @@
 from data.dataset import Dataset
 
-from utils import interact
+from ..utils import interact
 
 class Demo(Dataset):
     """Demo train, test subset class

@@ -6,7 +6,7 @@ import sys
 import subprocess
 from argparse import ArgumentParser, REMAINDER
 
-from utils import str2bool, int2str
+from .utils import str2bool, int2str
 
 def parse_args():
     parser = ArgumentParser(description="PyTorch distributed training launch "

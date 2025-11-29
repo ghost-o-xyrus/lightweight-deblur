@@ -1,5 +1,5 @@
 """main file that does everything"""
-from utils import interact
+from .utils import interact
 
 from option import args, setup, cleanup
 from data import Data
@@ -56,7 +56,7 @@ def main_worker(rank, args):
         if args.rank == 0 or not args.launched:
             print('')
 
-    trainer.imsaver.join_background()
+    #trainer.imsaver.join_background()
 
     cleanup(args)
 

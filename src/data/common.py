@@ -162,3 +162,13 @@ def to(*args, device=None, dtype=torch.float):
         return x.to(device=device, dtype=dtype, non_blocking=True, copy=False)
 
     return _apply(_to, args)
+
+
+#for infer.py 
+def tensor2np(tensor, rgb_range=255):
+    """
+    Convert tensor (C,H,W) in [0,rgb_range] → uint8 numpy (H,W,C)
+    """
+    if isinstance(tensor, torch.Tensor):
+        tensor = tensor.clamp(0, rgb_range).cpu().byte().permute(1,2,0).numpy()
+    return tensor

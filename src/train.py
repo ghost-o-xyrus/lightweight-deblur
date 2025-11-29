@@ -4,7 +4,7 @@ from tqdm import tqdm
 import torch
 
 import data.common
-from utils import interact, MultiSaver
+from .utils import interact, MultiSaver
 
 import torch.cuda.amp as amp
 
@@ -37,7 +37,7 @@ class Trainer():
         os.makedirs(self.result_dir, exist_ok=True)
         print('results are saved in {}'.format(self.result_dir))
 
-        self.imsaver = MultiSaver(self.result_dir)
+        self.imsaver = None
 
         self.is_slave = self.args.launched and self.args.rank != 0
 
@@ -133,7 +133,7 @@ class Trainer():
             self.criterion.test()
         self.criterion.epoch = epoch
 
-        self.imsaver.join_background()
+        #self.imsaver.join_background()
 
         if self.is_slave:
             tq = self.loaders[self.mode]
@@ -175,7 +175,7 @@ class Trainer():
                     result = result[save_ids]
                     names = [names[save_id] for save_id in save_ids]
 
-                self.imsaver.save_image(result, names)
+                #self.imsaver.save_image(result, names)
 
         if compute_loss:
             self.criterion.normalize()
@@ -187,7 +187,7 @@ class Trainer():
             if self.args.rank == 0:
                 self.save()
 
-        self.imsaver.end_background()
+        #self.imsaver.end_background()
 
     def validate(self, epoch):
         self.evaluate(epoch, 'val')

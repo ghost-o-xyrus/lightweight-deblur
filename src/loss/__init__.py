@@ -10,7 +10,7 @@ plt.switch_backend('agg')	# https://github.com/matplotlib/matplotlib/issues/3466
 
 from .metric import PSNR, SSIM
 
-from utils import interact
+from ..utils import interact
 
 class Loss(torch.nn.modules.loss._Loss):
     def __init__(self, args, epoch=None, model=None, optimizer=None):

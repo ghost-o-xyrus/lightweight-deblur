@@ -40,6 +40,13 @@ class Dataset(data.Dataset):
         self.sharp_list = []
 
         self._scan()
+                # Limit dataset size for training if specified
+        if self.mode == 'train' and getattr(self.args, 'max_train_samples', 0) > 0:
+            k = min(self.args.max_train_samples, len(self.blur_list))
+            idxs = random.sample(range(len(self.blur_list)), k)
+            self.blur_list = [self.blur_list[i] for i in idxs]
+            if len(self.sharp_list) > 0:
+                self.sharp_list = [self.sharp_list[i] for i in idxs]
 
     def set_modes(self):
         self.modes = ('train', 'val', 'test', 'demo')
@@ -103,11 +110,11 @@ class Dataset(data.Dataset):
                 imgs = common.augment(*imgs, hflip=True, rot=True)
 
         elif self.mode == 'demo':
-            imgs[0], pad_width = common.pad(imgs[0], divisor=2**(self.args.n_scales - 1))
+            imgs[0], pad_width = common.pad(imgs[0], divisor=1)  # Single-scale model
 
-        # Multi-scale pyramid
-        if self.args.gaussian_pyramid:
-            imgs = common.generate_pyramid(*imgs, n_scales=self.args.n_scales)
+        # # Multi-scale pyramid
+        # if self.args.gaussian_pyramid:
+        #     imgs = common.generate_pyramid(*imgs, n_scales=self.args.n_scales)
 
         imgs = common.np2tensor(*imgs)
         relpath = os.path.relpath(self.blur_list[idx], self.subset_root)

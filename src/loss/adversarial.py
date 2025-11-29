@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 
-from utils import interact
+from ..utils import interact
 
 import torch.cuda.amp as amp
 

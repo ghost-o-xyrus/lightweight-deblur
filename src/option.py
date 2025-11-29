@@ -11,7 +11,7 @@ import torch
 import torch.distributed as dist
 import torch.backends.cudnn as cudnn
 
-from utils import interact
+from .utils import interact
 from utils import str2bool, int2str
 
 import template
@@ -45,19 +45,24 @@ group_data.add_argument('--data_val', type=str, default=None, help='validation d
 group_data.add_argument('--data_test', type=str, default='GOPRO_Large', help='test dataset name')
 group_data.add_argument('--blur_key', type=str, default='blur_gamma', choices=('blur', 'blur_gamma'), help='blur type from camera response function for GOPRO_Large dataset')
 group_data.add_argument('--rgb_range', type=int, default=255, help='RGB pixel value ranging from 0')
-
+# Limit number of training samples (for faster/controlled training)
+group_data.add_argument('--max_train_samples', type=int, default=0,
+    help='Limit number of training pairs used during training (0 = use all)')
 # Model
 group_model = parser.add_argument_group('Model specs')
 group_model.add_argument('--model', type=str, default='MSResNet', help='model architecture')
 group_model.add_argument('--pretrained', type=str, default='', help='pretrained model location')
 group_model.add_argument('--n_scales', type=int, default=3, help='multi-scale deblurring level')
-group_model.add_argument('--gaussian_pyramid', type=str2bool, default=True, help='gaussian pyramid input/target')
+#group_model.add_argument('--gaussian_pyramid', type=str2bool, default=True, help='gaussian pyramid input/target')
 group_model.add_argument('--n_resblocks', type=int, default=19, help='number of residual blocks per scale')
 group_model.add_argument('--n_feats', type=int, default=64, help='number of feature maps')
 group_model.add_argument('--kernel_size', type=int, default=5, help='size of conv kernel')
 group_model.add_argument('--downsample', type=str, choices=('Gaussian', 'bicubic', 'stride'), default='Gaussian', help='input pyramid generation method')
 
 group_model.add_argument('--precision', type=str, default='single', choices=('single', 'half'), help='FP precision for test(single | half)')
+group_model.add_argument('--gaussian_pyramid', type=str2bool, default=False,
+    help='disable multi-scale pyramid (we use single-scale)'
+)
 
 # amp
 group_amp = parser.add_argument_group('AMP specs')
@@ -70,6 +75,8 @@ group_train.add_argument('--patch_size', type=int, default=256, help='training p
 group_train.add_argument('--batch_size', type=int, default=16, help='input batch size for training')
 group_train.add_argument('--split_batch', type=int, default=1, help='split a minibatch into smaller chunks')
 group_train.add_argument('--augment', type=str2bool, default=True, help='train with data augmentation')
+# group_data.add_argument('--max_train_samples', type=int, default=4000,
+#     help='limit number of training samples (0 = use all)')
 
 # Testing
 group_test = parser.add_argument_group('Testing specs')
@@ -127,7 +134,7 @@ args.data_root = os.path.expanduser(args.data_root)   # recognize home directory
 now = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
 if args.save_dir == '':
     args.save_dir = now
-args.save_dir = os.path.join('../experiment', args.save_dir)
+args.save_dir = os.path.join('/kaggle/working/experiment', args.save_dir)
 os.makedirs(args.save_dir, exist_ok=True)
 
 if args.start_epoch < 0: # start from scratch or continue from the last epoch

@@ -1,6 +1,6 @@
 from data.dataset import Dataset
 
-from utils import interact
+from ..utils import interact
 
 class REDS(Dataset):
     """REDS train, val, test subset class

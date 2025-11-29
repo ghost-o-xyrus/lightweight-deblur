@@ -17,7 +17,7 @@ class GOPRO_Large(Dataset):
 
     def __getitem__(self, idx):
         # parent Dataset gives: blur, sharp, pad_width, idx, relpath
-        blur, sharp, pad_width, _, relpath = super(GOPRO_Large, self).__getitem__(idx)
+        blur, sharp, pad_width, relpath = super(GOPRO_Large, self).__getitem__(idx)
 
         # remove blur_gamma/ prefix to get clean file name
         relpath = relpath.replace(f'{self.blur_key}/', '')
